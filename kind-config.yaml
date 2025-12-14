@@ -1,0 +1,29 @@
+# Kind cluster configuration for GitOps demo
+# Supports Ingress Controller with port mappings
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: gitops-demo
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      # HTTP port for Ingress (using 8080 to avoid conflict)
+      - containerPort: 80
+        hostPort: 8080
+        protocol: TCP
+      # HTTPS port for Ingress (using 8443 to avoid conflict)
+      - containerPort: 443
+        hostPort: 8443
+        protocol: TCP
+      # NodePort range for services
+      - containerPort: 30000
+        hostPort: 30000
+        protocol: TCP
+      - containerPort: 30001
+        hostPort: 30001
+        protocol: TCP
